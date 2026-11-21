@@ -352,12 +352,15 @@ class _ToolbarTheme {
     'Voice call': 'Voz',
     'Close': 'Encerrar',
   };
+  static bool vertical = false;
   static double labelWidth(String tooltip) {
+    if (vertical) return 0;
     final l = labels[tooltip];
     return l == null ? 0 : 10.0 + l.length * 6.6;
   }
 
   static Widget? labelWidget(String tooltip) {
+    if (vertical) return null;
     final l = labels[tooltip];
     if (l == null) return null;
     return Padding(
@@ -583,10 +586,8 @@ class _RemoteToolbarState extends State<RemoteToolbar> {
     if (!multiEdgeEnabled) {
       nextEdge = _ToolbarEdge.top;
     } else if (force || wasMultiEdgeEnabled || cached == null) {
-      final edgeStr = await bind.sessionGetOption(
-          sessionId: widget.ffi.sessionId, arg: kOptionRemoteMenubarEdge);
-      if (!mounted || syncSerial != _dockingOptionSyncSerial) return;
-      nextEdge = _parseToolbarEdge(edgeStr);
+      nextEdge = _ToolbarEdge.top;
+      savedFractionForNextEdge = null;
     } else {
       // The setting changed from top-only to multi-edge while this toolbar is
       // already visible. Keep its current position instead of jumping to the
@@ -600,7 +601,7 @@ class _RemoteToolbarState extends State<RemoteToolbar> {
       multiEdgeEnabled: multiEdgeEnabled,
       edge: nextEdge,
       savedFraction: savedFractionForNextEdge,
-      legacyFraction: legacyFraction,
+      legacyFraction: null,
     );
     // Clamp to the saved drag-bound contract so a corrupted or out-of-range
     // saved value can't bypass it until the user drags again.
@@ -842,6 +843,7 @@ class _RemoteToolbarState extends State<RemoteToolbar> {
 
   Widget _buildToolbar(
       BuildContext context, _ToolbarEdge edge, bool isHorizontal) {
+    _ToolbarTheme.vertical = !isHorizontal;
     final List<Widget> toolbarItems = [];
     toolbarItems.add(_PinMenu(state: widget.state));
     toolbarItems.add(Obx(() {
@@ -3584,7 +3586,7 @@ class _DraggableShowHideState extends State<_DraggableShowHide> {
         child: MouseRegion(
           cursor: SystemMouseCursors.grab,
           child: Padding(
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.all(6),
             child: Icon(
               widget.isHorizontal ? Icons.drag_indicator : Icons.drag_handle,
               size: 22,
@@ -3723,8 +3725,8 @@ class _DraggableShowHideState extends State<_DraggableShowHide> {
           borderRadius: widget.borderRadius,
         ),
         child: SizedBox(
-          height: widget.isHorizontal ? 20 : null,
-          width: widget.isHorizontal ? null : 20,
+          height: widget.isHorizontal ? 34 : null,
+          width: widget.isHorizontal ? null : 34,
           child: child,
         ),
       ),
