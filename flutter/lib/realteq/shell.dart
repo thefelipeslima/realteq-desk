@@ -348,7 +348,7 @@ class _HomeViewState extends State<_HomeView> {
       final connect = _connectPanel(p);
       final pad = const EdgeInsets.all(24);
       if (wide) {
-        return Padding(
+        return SingleChildScrollView(
           padding: pad,
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             SizedBox(width: 300, child: mine),
@@ -396,16 +396,18 @@ class _HomeViewState extends State<_HomeView> {
                   ),
                 ),
                 const SizedBox(height: 6),
-                Row(children: [
-                  Expanded(
+                Column(children: [
+                  SizedBox(
+                      width: double.infinity,
                       child: RtButton('Copiar ID',
                           icon: Icons.copy_rounded,
                           expand: true, onTap: () {
                     Clipboard.setData(ClipboardData(text: model.serverId.text));
                     showToast(tr('ID copiado'));
                   })),
-                  const SizedBox(width: 10),
-                  Expanded(
+                  const SizedBox(height: 8),
+                  SizedBox(
+                      width: double.infinity,
                       child: RtButton('Copiar convite',
                           icon: Icons.send_rounded,
                           expand: true, onTap: () {
