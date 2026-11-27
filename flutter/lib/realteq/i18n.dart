@@ -99,13 +99,11 @@ const Map<String, String> _en = {
   'Como você quer entrar?': 'How do you want to connect?',
   'Nome do cliente (opcional)': 'Client name (optional)',
   'Acesso direto': 'Direct access',
-  'Usa a senha mestra. Entra sem o cliente aceitar.':
-      'Uses the master password. Connects without the client accepting.',
-  'Lembrete': 'Reminder',
-  'Entendi, conectar': 'Got it, connect',
+  'O cliente passa a senha que aparece na tela dele.':
+      'The client gives you the password shown on their screen.',
   'Aguardar o cliente': 'Wait for the client',
-  'O cliente aceita no computador dele ou passa a senha.':
-      'The client accepts on their computer or gives you the password.',
+  'O cliente aceita no computador dele.':
+      'The client accepts on their computer.',
   'Criar atalho': 'Create shortcut',
   'Atalho criado na área de trabalho': 'Shortcut created on the desktop',
   'Atualizar': 'Update',

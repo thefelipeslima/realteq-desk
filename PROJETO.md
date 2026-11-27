@@ -4,16 +4,16 @@ Ferramenta interna de suporte remoto para Windows (estilo AnyDesk). Fork do Rust
 - GitHub: github.com/thefelipeslima/realteq-desk, branch `realteq`.
 - Servidor próprio: 137.131.182.186.
 - Visual: fundo EFE4D2/F8F0E3, destaque E6A800, fonte Segoe UI. Idiomas: só pt-BR (padrão) e inglês.
-- Senha mestra: `Realteq@6603` (funciona junto com a senha aleatória temporária; modo `use-both-passwords`).
+- Senhas: o Realteq Desk não tem senha mestra. O acesso é por aceite do cliente ou pela senha temporária. Nunca escrever senha no código nem nos documentos.
 
 ## Estrutura
-- `src/` núcleo Rust. `src/server.rs` (`realteq_default_password`), `src/lang.rs` (só pt-br/en), `src/tray.rs` (ícone de bandeja: Abrir, Sair, Parar serviço).
+- `src/` núcleo Rust. `src/server.rs` (`realteq_password_setup`: a cada início apaga senha permanente e força só a temporária; `src/server/connection.rs` `validate_password` só aceita a temporária), `src/lang.rs` (só pt-br/en), `src/tray.rs` (ícone de bandeja: Abrir, Sair, Parar serviço).
 - `libs/portable` empacotador do exe único (splash "Loading" removido).
 - `flutter/` interface (Flutter 3.24.5):
   - `lib/desktop/pages/desktop_home_page.dart` tela inicial (cartão Realteq, botão Instalar, histórico, linhas de ID/senha com altura fixa).
   - `lib/desktop/pages/connection_page.dart` botão Conectar.
   - `lib/desktop/widgets/remote_toolbar.dart` barra da sessão (menus escuros legíveis, seletor de monitores).
-  - `lib/common.dart` diálogo `realteqAskHowToConnect` (acesso direto com senha mestra + lembrete, ou aguardar aceite do cliente), nome do cliente, `realteqLogHistory`/`realteqShowHistory` (opção local `realteq-history`, máx. 200), atalho `--connect`.
+  - `lib/common.dart` diálogo `realteqAskHowToConnect` (senha temporária, ou aguardar aceite do cliente), nome do cliente, `realteqLogHistory`/`realteqShowHistory` (opção local `realteq-history`, máx. 200), atalho `--connect`.
   - `windows/runner/main.cpp` instância única (mutex `Local\RealteqDeskMainUI`).
 - `branding/` ícone e logo. `.github/workflows/realteq-windows.yml` build do Windows.
 
@@ -32,7 +32,7 @@ Ferramenta interna de suporte remoto para Windows (estilo AnyDesk). Fork do Rust
 ## Pendências conhecidas
 - Bandeja que fecha sozinha em um PC: precisa do log em `%AppData%\RealteqDesk\log` daquele PC.
 - Aviso discreto ao cliente não alterado; histórico sem duração; varredura de Configurações parcial.
-- Não verificado em uso real: barra/menus na sessão, instalação, "Sair" da bandeja, conexão direta com senha mestra.
+- Não verificado em uso real: barra/menus na sessão, instalação, "Sair" da bandeja, conexão com senha temporária e bloqueio da senha mestra.
 
 ## Versão
 - Versão exibida: `flutter/lib/realteq/version.dart` (hoje 0.9.1) e `VERSION` do workflow (nome do exe). A versão interna do motor (1.5.3) NÃO muda, pois o protocolo compara versões entre computadores.

@@ -23,13 +23,13 @@ class DesktopTabPage extends StatefulWidget {
   static void onAddSetting({SettingsTabKey initialPage = SettingsTabKey.general}) {
     switch (initialPage) {
       case SettingsTabKey.safety:
-        realteqOpenSettings(tab: 1);
+        realteqOpenSettings();
         break;
       case SettingsTabKey.network:
-        realteqOpenSettings(tab: 2);
+        realteqOpenSettings(tab: 1);
         break;
       case SettingsTabKey.about:
-        realteqOpenSettings(tab: 3);
+        realteqOpenSettings(tab: 2);
         break;
       default:
         realteqOpenSettings();

@@ -5,8 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/common/formatter/id_formatter.dart';
 import 'package:flutter_hbb/consts.dart';
-import 'package:flutter_hbb/desktop/pages/desktop_home_page.dart'
-    show setPasswordDialog;
 import 'package:flutter_hbb/mobile/widgets/dialog.dart' show showServerSettings;
 import 'package:flutter_hbb/models/platform_model.dart';
 import 'package:flutter_hbb/models/server_model.dart';
@@ -878,13 +876,11 @@ class _SettingsBody extends StatelessWidget {
     final p = context.rt;
     final cats = [
       ['Geral', 'Idioma, tema e serviço'],
-      ['Segurança', 'Senhas de acesso'],
       ['Servidor', 'Conexão com o servidor'],
       ['Sobre', 'Versão do programa'],
     ];
     const icons = [
       Icons.tune_rounded,
-      Icons.shield_outlined,
       Icons.dns_outlined,
       Icons.info_outline_rounded
     ];
@@ -936,9 +932,8 @@ class _SettingsBody extends StatelessWidget {
             Text(tr(cats[i][1]), style: TextStyle(fontSize: 13, color: p.mut)),
             const SizedBox(height: 20),
             if (i == 0) const _GeneralSettings(),
-            if (i == 1) const _SecuritySettings(),
-            if (i == 2) const _ServerSettings(),
-            if (i == 3) const _AboutSettings(),
+            if (i == 1) const _ServerSettings(),
+            if (i == 2) const _AboutSettings(),
           ]);
         }),
       ),
@@ -995,40 +990,6 @@ class _GeneralSettingsState extends State<_GeneralSettings> {
             ),
           )),
     ]);
-  }
-}
-
-class _SecuritySettings extends StatelessWidget {
-  const _SecuritySettings();
-
-  @override
-  Widget build(BuildContext context) {
-    return ChangeNotifierProvider.value(
-      value: gFFI.serverModel,
-      child: Consumer<ServerModel>(builder: (context, model, _) {
-        const keys = [kUseBothPasswords, kUseTemporaryPassword, kUsePermanentPassword];
-        final sel = keys.indexOf(model.verificationMethod);
-        return Column(children: [
-          RtRow(
-            title: 'Senhas aceitas',
-            sub: 'Quais senhas liberam o acesso a este computador',
-            trailing: RtSegmented(
-              options: const ['Ambas', 'Temporária', 'Mestra'],
-              selected: sel < 0 ? 0 : sel,
-              onSelect: (i) async {
-                await model.setVerificationMethod(keys[i]);
-                await model.updatePasswordModel();
-              },
-            ),
-          ),
-          RtRow(
-            title: 'Senha mestra',
-            sub: 'Senha fixa para acessos diretos',
-            trailing: RtButton('Alterar', onTap: () => setPasswordDialog()),
-          ),
-        ]);
-      }),
-    );
   }
 }
 

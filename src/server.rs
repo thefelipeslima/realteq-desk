@@ -664,7 +664,7 @@ pub async fn start_server(_is_server: bool) {
 #[tokio::main]
 pub async fn start_server(is_server: bool, no_server: bool) {
     if is_server {
-        realteq_default_password();
+        realteq_password_setup();
     }
     use std::sync::Once;
     static ONCE: Once = Once::new();
@@ -1064,19 +1064,13 @@ mod windows_gui_startup_tests {
 }
 
 #[cfg(not(any(target_os = "android", target_os = "ios")))]
-fn realteq_default_password() {
+fn realteq_password_setup() {
     use hbb_common::config::Config;
-    if Config::get_option("realteq-pw-init") != "Y" {
-        if !Config::has_permanent_password() {
-            Config::set_permanent_password("Realteq@6603");
-        }
-        Config::set_option("realteq-pw-init".to_owned(), "Y".to_owned());
-    }
-    if Config::get_option("realteq-both-init") != "Y" {
-        Config::set_option(
-            "verification-method".to_owned(),
-            "use-both-passwords".to_owned(),
-        );
-        Config::set_option("realteq-both-init".to_owned(), "Y".to_owned());
-    }
+    // O Realteq Desk nao usa senha mestra: so aceite do cliente ou senha temporaria.
+    // A cada inicio apaga a que tiver sido salva (inclusive a das versoes ate a 0.9.6).
+    Config::set_permanent_password("");
+    Config::set_option(
+        "verification-method".to_owned(),
+        "use-temporary-password".to_owned(),
+    );
 }

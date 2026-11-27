@@ -4468,58 +4468,17 @@ Future<void> realteqAskHowToConnect(
             ),
             const SizedBox(height: 14),
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              option(Icons.bolt_rounded, tr('Acesso direto'),
-                  tr('Usa a senha mestra. Entra sem o cliente aceitar.'), true, () {
+              option(Icons.password_rounded, tr('Senha temporária'),
+                  tr('O cliente passa a senha que aparece na tela dele.'), true, () {
                 close();
-                gFFI.dialogManager.show((setState, close2, context) {
-                  return CustomAlertDialog(
-                    contentBoxConstraints: const BoxConstraints(maxWidth: 440),
-                    content: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(children: [
-                            Icon(Icons.shield_outlined, color: p.accent),
-                            const SizedBox(width: 10),
-                            Text(tr('Lembrete'),
-                                style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w600,
-                                    color: p.ink)),
-                          ]),
-                          const SizedBox(height: 12),
-                          Text(
-                              rtEn
-                                  ? 'You will connect straight to computer ${formatID(id)} without the client having to accept. Use this only when the client has already authorized access.'
-                                  : 'Você vai entrar direto no computador ${formatID(id)} sem que o cliente precise aceitar. Use só quando o cliente já autorizou o acesso.',
-                              style: TextStyle(
-                                  fontSize: 13.5, height: 1.5, color: p.mut)),
-                          const SizedBox(height: 18),
-                          Row(
-                              mainAxisAlignment: MainAxisAlignment.end,
-                              children: [
-                                RtButton('Cancelar', onTap: close2),
-                                const SizedBox(width: 10),
-                                RtButton('Entendi, conectar', primary: true,
-                                    onTap: () {
-                                  close2();
-                                  realteqSaveName(id, nameCtrl.text);
-                                  realteqLogHistory(
-                                      id, nameCtrl.text.trim(), 'Acesso direto');
-                                  rustDeskWinManager.newRemoteDesktop(id,
-                                      password: 'Realteq@6603',
-                                      switchUuid: switchUuid,
-                                      forceRelay: forceRelay);
-                                }),
-                              ]),
-                        ]),
-                    onCancel: close2,
-                  );
-                });
+                realteqSaveName(id, nameCtrl.text);
+                realteqLogHistory(id, nameCtrl.text.trim(), 'Senha temporária');
+                rustDeskWinManager.newRemoteDesktop(id,
+                    switchUuid: switchUuid, forceRelay: forceRelay);
               }),
               const SizedBox(width: 12),
               option(Icons.how_to_reg_rounded, tr('Aguardar o cliente'),
-                  tr('O cliente aceita no computador dele ou passa a senha.'), false,
+                  tr('O cliente aceita no computador dele.'), false,
                   () {
                 close();
                 realteqSaveName(id, nameCtrl.text);
