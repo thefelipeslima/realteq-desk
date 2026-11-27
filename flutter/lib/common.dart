@@ -2365,8 +2365,14 @@ bool handleUriLink({List<String>? cmdArgs, Uri? uri, String? uriString}) {
             loginMethod.isEmpty &&
             password == null &&
             isWindows) {
-          Future.delayed(const Duration(milliseconds: 600), () {
-            realteqAskHowToConnect(id!, switchUuid, forceRelay);
+          Future.delayed(const Duration(milliseconds: 600), () async {
+            // Atalho de computador com senha lembrada entra direto.
+            if (await bind.mainPeerHasPassword(id: id!)) {
+              rustDeskWinManager.newRemoteDesktop(id!,
+                  switchUuid: switchUuid, forceRelay: forceRelay);
+            } else {
+              realteqAskHowToConnect(id!, switchUuid, forceRelay);
+            }
           });
           break;
         }
@@ -4468,11 +4474,11 @@ Future<void> realteqAskHowToConnect(
             ),
             const SizedBox(height: 14),
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              option(Icons.password_rounded, tr('Senha temporária'),
-                  tr('O cliente passa a senha que aparece na tela dele.'), true, () {
+              option(Icons.password_rounded, tr('Entrar com senha'),
+                  tr('Senha temporária ou a senha fixa criada nesse computador.'), true, () {
                 close();
                 realteqSaveName(id, nameCtrl.text);
-                realteqLogHistory(id, nameCtrl.text.trim(), 'Senha temporária');
+                realteqLogHistory(id, nameCtrl.text.trim(), 'Com senha');
                 rustDeskWinManager.newRemoteDesktop(id,
                     switchUuid: switchUuid, forceRelay: forceRelay);
               }),

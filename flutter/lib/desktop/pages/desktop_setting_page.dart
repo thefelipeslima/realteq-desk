@@ -9,6 +9,7 @@ import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/common/widgets/audio_input.dart';
 import 'package:flutter_hbb/common/widgets/setting_widgets.dart';
 import 'package:flutter_hbb/consts.dart';
+import 'package:flutter_hbb/desktop/pages/desktop_home_page.dart';
 import 'package:flutter_hbb/common/widgets/keyboard_shortcuts/page_body.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_keyboard_shortcuts_page.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_tab_page.dart';
@@ -1338,7 +1339,52 @@ class _SafetyState extends State<_Safety> with AutomaticKeepAliveClientMixin {
     return ChangeNotifierProvider.value(
         value: gFFI.serverModel,
         child: Consumer<ServerModel>(builder: ((context, model, child) {
-          const tmpEnabled = true;
+          List<String> passwordKeys = [
+            kUseTemporaryPassword,
+            kUsePermanentPassword,
+            kUseBothPasswords,
+          ];
+          List<String> passwordValues = [
+            translate('Use one-time password'),
+            translate('Use permanent password'),
+            translate('Use both passwords'),
+          ];
+          bool tmpEnabled = model.verificationMethod != kUsePermanentPassword;
+          bool permEnabled = model.verificationMethod != kUseTemporaryPassword;
+          String currentValue =
+              passwordValues[passwordKeys.indexOf(model.verificationMethod)];
+          List<Widget> radios = passwordValues
+              .map((value) => _Radio<String>(
+                    context,
+                    value: value,
+                    groupValue: currentValue,
+                    label: value,
+                    onChanged: locked
+                        ? null
+                        : ((value) async {
+                            callback() async {
+                              await model.setVerificationMethod(
+                                  passwordKeys[passwordValues.indexOf(value)]);
+                              await model.updatePasswordModel();
+                            }
+
+                            if (value ==
+                                    passwordValues[passwordKeys
+                                        .indexOf(kUsePermanentPassword)] &&
+                                (await bind.mainGetCommon(
+                                        key: "permanent-password-set")) !=
+                                    "true") {
+                              if (isChangePermanentPasswordDisabled()) {
+                                await callback();
+                                return;
+                              }
+                              setPasswordDialog(notEmptyCallback: callback);
+                            } else {
+                              await callback();
+                            }
+                          }),
+                  ))
+              .toList();
 
           var onChanged = tmpEnabled && !locked
               ? (value) {
@@ -1423,6 +1469,7 @@ class _SafetyState extends State<_Safety> with AutomaticKeepAliveClientMixin {
               initialKey: modeInitialKey,
               onChanged: (key) => model.setApproveMode(key),
             ).marginOnly(left: _kContentHMargin),
+            if (usePassword) radios[0],
             if (usePassword)
               _SubLabeledWidget(
                   context,
@@ -1434,6 +1481,13 @@ class _SafetyState extends State<_Safety> with AutomaticKeepAliveClientMixin {
                   ),
                   enabled: tmpEnabled && !locked),
             if (usePassword) numericOneTimePassword,
+            if (usePassword) radios[1],
+            if (usePassword && !isChangePermanentPasswordDisabled())
+              _SubButton('Set permanent password', setPasswordDialog,
+                  permEnabled && !locked),
+            // if (usePassword)
+            //   hide_cm(!locked).marginOnly(left: _kContentHSubMargin - 6),
+            if (usePassword) radios[2],
           ]);
         })));
   }

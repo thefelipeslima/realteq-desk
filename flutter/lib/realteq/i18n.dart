@@ -22,6 +22,15 @@ String trAgo(int ts) {
 }
 
 const Map<String, String> _en = {
+  'Fixa': 'Fixed',
+  'Senha fixa': 'Fixed password',
+  'Opcional. Permite acessar este computador sem ninguém aceitar': 'Optional. Lets you access this computer without anyone accepting',
+  'Definir': 'Set',
+  'Entrar com senha': 'Connect with password',
+  'Senha temporária ou a senha fixa criada nesse computador.': 'Temporary password or the fixed password set on that computer.',
+  'O cliente aceita no computador dele.': 'The client accepts on their computer.',
+  'Com senha': 'With password',
+  'Definir senha fixa': 'Set fixed password',
   'Início': 'Home',
   'Clientes': 'Clients',
   'Configurações': 'Settings',
@@ -60,11 +69,6 @@ const Map<String, String> _en = {
   'Limpar histórico': 'Clear history',
   'Os clientes que você atender aparecem aqui,\ncom o nome que você der a eles.':
       'Clients you support appear here,\nwith the name you give them.',
-  'Configurações protegidas': 'Protected settings',
-  'Só o administrador pode alterar as configurações.\nDigite a senha para continuar.':
-      'Only the administrator can change the settings.\nEnter the password to continue.',
-  'Senha do administrador': 'Administrator password',
-  'Senha incorreta': 'Incorrect password',
   'Entrar': 'Unlock',
   'Geral': 'General',
   'Idioma, tema e serviço': 'Language, theme and service',
@@ -87,9 +91,6 @@ const Map<String, String> _en = {
       'Which passwords grant access to this computer',
   'Ambas': 'Both',
   'Temporária': 'Temporary',
-  'Mestra': 'Master',
-  'Senha mestra': 'Master password',
-  'Senha fixa para acessos diretos': 'Fixed password for direct access',
   'Alterar': 'Change',
   'Padrão': 'Default',
   'Configurar': 'Configure',
@@ -99,11 +100,7 @@ const Map<String, String> _en = {
   'Como você quer entrar?': 'How do you want to connect?',
   'Nome do cliente (opcional)': 'Client name (optional)',
   'Acesso direto': 'Direct access',
-  'O cliente passa a senha que aparece na tela dele.':
-      'The client gives you the password shown on their screen.',
   'Aguardar o cliente': 'Wait for the client',
-  'O cliente aceita no computador dele.':
-      'The client accepts on their computer.',
   'Criar atalho': 'Create shortcut',
   'Atalho criado na área de trabalho': 'Shortcut created on the desktop',
   'Atualizar': 'Update',
@@ -115,7 +112,6 @@ const Map<String, String> _en = {
   'conectado': 'connected',
   'desconectado': 'disconnected',
   'Computador': 'Computer',
-  'Definir senha mestra': 'Set master password',
   'Nova senha': 'New password',
   'Confirmação': 'Confirmation',
   'Remover': 'Remove',

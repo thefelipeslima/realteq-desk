@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/common/formatter/id_formatter.dart';
 import 'package:flutter_hbb/consts.dart';
+import 'package:flutter_hbb/desktop/pages/desktop_home_page.dart'
+    show setPasswordDialog;
 import 'package:flutter_hbb/mobile/widgets/dialog.dart' show showServerSettings;
 import 'package:flutter_hbb/models/platform_model.dart';
 import 'package:flutter_hbb/models/server_model.dart';
@@ -18,17 +20,6 @@ import 'package:provider/provider.dart';
 /// 0 = Início, 1 = Clientes, 2 = Configurações.
 final RxInt realteqNav = 0.obs;
 final RxInt realteqSettingsTab = 0.obs;
-final RxBool realteqSettingsUnlocked = false.obs;
-const String _kAdminPassword = 'rt6603';
-bool _realteqWired = false;
-
-void _realteqWire() {
-  if (_realteqWired) return;
-  _realteqWired = true;
-  ever<int>(realteqNav, (v) {
-    if (v != 2) realteqSettingsUnlocked.value = false;
-  });
-}
 
 void realteqOpenSettings({int tab = 0}) {
   realteqSettingsTab.value = tab;
@@ -143,7 +134,6 @@ class RealteqShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    _realteqWire();
     Theme.of(context);
     final dark = MyTheme.currentThemeMode() == ThemeMode.dark;
     return RtScope(
@@ -164,7 +154,7 @@ class RealteqShell extends StatelessWidget {
                     child: IndexedStack(index: nav, children: [
                       _HomeView(onInstall: onInstall),
                       const _ClientsView(),
-                      const _SettingsView(),
+                      const _SettingsBody(),
                     ]),
                   ),
                 ]);
@@ -766,108 +756,6 @@ class _ClientsViewState extends State<_ClientsView> {
 
 // --------------------------------------------------------- Configurações
 
-class _SettingsView extends StatelessWidget {
-  const _SettingsView();
-
-  @override
-  Widget build(BuildContext context) {
-    return Obx(() => realteqSettingsUnlocked.value
-        ? const _SettingsBody()
-        : const _SettingsGate());
-  }
-}
-
-class _SettingsGate extends StatefulWidget {
-  const _SettingsGate();
-
-  @override
-  State<_SettingsGate> createState() => _SettingsGateState();
-}
-
-class _SettingsGateState extends State<_SettingsGate> {
-  final _ctrl = TextEditingController();
-  bool _wrong = false;
-
-  void _submit() {
-    if (_ctrl.text.trim() == _kAdminPassword) {
-      realteqSettingsUnlocked.value = true;
-    } else {
-      setState(() => _wrong = true);
-      _ctrl.clear();
-    }
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.rt;
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 400),
-        child: RtPanel(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(
-                  color: p.panel2, borderRadius: BorderRadius.circular(16)),
-              child: Icon(Icons.lock_rounded, color: p.accent, size: 24),
-            ),
-            const SizedBox(height: 16),
-            Text(tr('Configurações protegidas'),
-                style: TextStyle(
-                    fontSize: 18, fontWeight: FontWeight.w600, color: p.ink)),
-            const SizedBox(height: 6),
-            Text(tr('Só o administrador pode alterar as configurações.\nDigite a senha para continuar.'),
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13, height: 1.5, color: p.mut)),
-            const SizedBox(height: 18),
-            TextField(
-              controller: _ctrl,
-              obscureText: true,
-              autofocus: true,
-              onChanged: (_) {
-                if (_wrong) setState(() => _wrong = false);
-              },
-              onSubmitted: (_) => _submit(),
-              style: TextStyle(color: p.ink),
-              decoration: InputDecoration(
-                hintText: tr('Senha do administrador'),
-                hintStyle: TextStyle(color: p.mut),
-                errorText: _wrong ? tr('Senha incorreta') : null,
-                filled: true,
-                fillColor: p.field,
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: p.line)),
-                enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: p.line)),
-                focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: p.accent, width: 1.5)),
-              ),
-            ),
-            const SizedBox(height: 14),
-            RtButton('Entrar',
-                icon: Icons.lock_open_rounded,
-                primary: true,
-                expand: true,
-                onTap: _submit),
-          ]),
-        ),
-      ),
-    );
-  }
-}
-
 class _SettingsBody extends StatelessWidget {
   const _SettingsBody();
 
@@ -876,11 +764,13 @@ class _SettingsBody extends StatelessWidget {
     final p = context.rt;
     final cats = [
       ['Geral', 'Idioma, tema e serviço'],
+      ['Segurança', 'Senhas de acesso'],
       ['Servidor', 'Conexão com o servidor'],
       ['Sobre', 'Versão do programa'],
     ];
     const icons = [
       Icons.tune_rounded,
+      Icons.shield_outlined,
       Icons.dns_outlined,
       Icons.info_outline_rounded
     ];
@@ -932,8 +822,9 @@ class _SettingsBody extends StatelessWidget {
             Text(tr(cats[i][1]), style: TextStyle(fontSize: 13, color: p.mut)),
             const SizedBox(height: 20),
             if (i == 0) const _GeneralSettings(),
-            if (i == 1) const _ServerSettings(),
-            if (i == 2) const _AboutSettings(),
+            if (i == 1) const _SecuritySettings(),
+            if (i == 2) const _ServerSettings(),
+            if (i == 3) const _AboutSettings(),
           ]);
         }),
       ),
@@ -990,6 +881,40 @@ class _GeneralSettingsState extends State<_GeneralSettings> {
             ),
           )),
     ]);
+  }
+}
+
+class _SecuritySettings extends StatelessWidget {
+  const _SecuritySettings();
+
+  @override
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider.value(
+      value: gFFI.serverModel,
+      child: Consumer<ServerModel>(builder: (context, model, _) {
+        const keys = [kUseBothPasswords, kUseTemporaryPassword, kUsePermanentPassword];
+        final sel = keys.indexOf(model.verificationMethod);
+        return Column(children: [
+          RtRow(
+            title: 'Senhas aceitas',
+            sub: 'Quais senhas liberam o acesso a este computador',
+            trailing: RtSegmented(
+              options: const ['Ambas', 'Temporária', 'Fixa'],
+              selected: sel < 0 ? 0 : sel,
+              onSelect: (i) async {
+                await model.setVerificationMethod(keys[i]);
+                await model.updatePasswordModel();
+              },
+            ),
+          ),
+          RtRow(
+            title: 'Senha fixa',
+            sub: 'Opcional. Permite acessar este computador sem ninguém aceitar',
+            trailing: RtButton('Definir', onTap: () => setPasswordDialog()),
+          ),
+        ]);
+      }),
+    );
   }
 }
 

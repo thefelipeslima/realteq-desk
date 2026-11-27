@@ -1066,11 +1066,14 @@ mod windows_gui_startup_tests {
 #[cfg(not(any(target_os = "android", target_os = "ios")))]
 fn realteq_password_setup() {
     use hbb_common::config::Config;
-    // O Realteq Desk nao usa senha mestra: so aceite do cliente ou senha temporaria.
-    // A cada inicio apaga a que tiver sido salva (inclusive a das versoes ate a 0.9.6).
-    Config::set_permanent_password("");
-    Config::set_option(
-        "verification-method".to_owned(),
-        "use-temporary-password".to_owned(),
-    );
+    // O Realteq Desk nao vem com senha. Versoes ate a 0.9.6 gravavam uma: apaga uma unica vez,
+    // sem mexer na senha que o cliente criar depois.
+    if Config::get_option("realteq-pw-wiped") != "Y" {
+        Config::set_permanent_password("");
+        Config::set_option(
+            "verification-method".to_owned(),
+            "use-both-passwords".to_owned(),
+        );
+        Config::set_option("realteq-pw-wiped".to_owned(), "Y".to_owned());
+    }
 }

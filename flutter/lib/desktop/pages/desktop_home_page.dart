@@ -456,7 +456,7 @@ void setPasswordDialog({VoidCallback? notEmptyCallback}) async {
           Row(children: [
             Icon(Icons.key_rounded, color: p.accent, size: 22),
             const SizedBox(width: 10),
-            Text(tr('Definir senha mestra'),
+            Text(tr('Definir senha fixa'),
                 style: TextStyle(
                     fontSize: 18, fontWeight: FontWeight.w600, color: p.ink)),
           ]),
